@@ -12,7 +12,14 @@ var dedos = [];
 
 //materiales Práctica5
 var materiales = [];       
+var teclas = {
+    ArrowUp: false,
+    ArrowDown: false,
+    ArrowLeft: false,
+    ArrowRight: false
+};
 
+const VELOCIDAD_ROBOT = 180;
 
 //practica4
 var animando = false;
@@ -114,6 +121,26 @@ function init()
     cameraControls.maxDistance = 450;
     cameraControls.maxPolarAngle = Math.PI / 2 - 0.05;
     cameraControls.update();
+
+    window.addEventListener('keydown', function (event) {
+        if (event.code in teclas) {
+            event.preventDefault();
+            teclas[event.code] = true;
+        }
+    });
+
+    window.addEventListener('keyup', function (event) {
+        if (event.code in teclas) {
+            event.preventDefault();
+            teclas[event.code] = false;
+        }
+    });
+
+    window.addEventListener('blur', function () {
+        Object.keys(teclas).forEach(function (tecla) {
+            teclas[tecla] = false;
+        });
+    });
 
     // Practica 5: Añadir al menos una luz ambiental, una direccional y otra focal
     // ambiental
@@ -356,6 +383,23 @@ function update()
     var controlador = effectController;
     var rad = THREE.MathUtils.degToRad;
     var delta = clock.getDelta();
+
+    if (teclas.ArrowUp) {
+        robot.position.z -= VELOCIDAD_ROBOT * delta;
+    }
+
+    if (teclas.ArrowDown) {
+        robot.position.z += VELOCIDAD_ROBOT * delta;
+    }
+
+    if (teclas.ArrowLeft) {
+        robot.position.x -= VELOCIDAD_ROBOT * delta;
+    }
+
+    if (teclas.ArrowRight) {
+        robot.position.x += VELOCIDAD_ROBOT * delta;
+    }
+
     //practica4 animacion
     if (animando)
     {
@@ -384,7 +428,7 @@ function update()
     brazo.rotation.z = rad(controlador.giroBrazo);
     antebrazo.rotation.y = rad(controlador.giroAntebrazoY);
     antebrazo.rotation.z = rad(controlador.giroAntebrazoZ);
-    mano.rotation.z = rad(controlador.giroPinza);
+    pinza.rotation.x = -rad(controlador.giroPinza);
     // en 0 se tocan
     dedos[0].position.x = 2 + controlador.aperturaPinza;
     dedos[1].position.x = -(2 + controlador.aperturaPinza);
